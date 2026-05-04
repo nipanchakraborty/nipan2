@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SilverLink Pay | Simple, Secure Payments for Everyone</title>
+    <!-- Lucide Icons for professional visuals -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --brand-blue: #1a73e8;
+            --brand-blue-soft: #e8f0fe;
+            --brand-dark: #202124;
+            --brand-gray: #5f6368;
+            --brand-light: #f8f9fa;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            --shadow-float: 0 10px 30px -10px rgba(0,0,0,0.15);
+            --shadow-md: 0 20px 40px -15px rgba(0,0,0,0.1);
+            --radius-full: 100px;
+            --radius-lg: 32px;
+            --radius-md: 20px;
+            --transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* --- Global Resets & Typography --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--brand-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            font-size: 18px;
+        }
+
+        h1, h2, h3 {
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        /* --- Floating Navigation Bar --- */
+        .navbar-wrapper {
+            position: fixed;
+            top: 24px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 0 24px;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .navbar {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius-full);
+            box-shadow: var(--shadow-float);
+            padding: 8px 12px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 56px;
+            padding: 0 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--brand-blue);
+            cursor: pointer;
+            z-index: 1001;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links li {
+            position: relative;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--brand-gray);
+            transition: var(--transition);
+            padding: 6px 4px;
+        }
+
+        .nav-links li:hover {
+            color: var(--brand-dark);
+        }
+
+        .nav-links li.active {
+            color: var(--brand-blue);
+        }
+
+        .nav-links li.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--brand-blue);
+            border-radius: 50%;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--brand-dark);
+            cursor: pointer;
+            padding: 8px;
+            z-index: 1001;
+        }
+
+        /* Shrink navbar on scroll */
+        .navbar-wrapper.scrolled {
+            top: 12px;
+        }
+        
+        .navbar-wrapper.scrolled .navbar {
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 32px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 16px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--brand-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: #1765cc;
+            box-shadow: 0 12px 24px rgba(26, 115, 232, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #dadce0;
+            color: var(--brand-gray);
+        }
+
+        .btn-outline:hover {
+            background: var(--brand-blue-soft);
+            border-color: var(--brand-blue);
+            color: var(--brand-blue);
+        }
+
+        /* --- Sections & Animations --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        section {
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1), transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        section.visible .stagger-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            padding: 160px 0 80px;
+            text-align: center;
+            background: radial-gradient(circle at 50% 0%, #e8f0fe 0%, #ffffff 80%);
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 8vw, 88px);
+            line-height: 1.05;
+            margin-bottom: 24px;
+            letter-spacing: -0.05em;
+            padding: 0 10px;
+        }
+
+        .hero p {
+            font-size: clamp(18px, 2.5vw, 24px);
+            color: var(--brand-gray);
+            max-width: 720px;
+            margin: 0 auto 48px;
+            font-weight: 400;
+            padding: 0 20px;
+        }
+
+        .hero-image-wrapper {
+            max-width: 1000px;
+            margin: 40px auto 0;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transform: scale(0.95);
+            transition: var(--transition);
+            background: var(--brand-light); /* Fallback bg */
+        }
+
+        section.visible .hero-image-wrapper {
+            transform: scale(1);
+        }
+
+        .hero-image-wrapper img {
+            width: 100%;
+            display: block;
+            object-fit: cover;
+            min-height: 300px;
+        }
+
+        /* --- Values Section --- */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 48px;
+        }
+
+        .value-card {
+            padding: 48px 40px;
+            background: var(--brand-light);
+            border-radius: var(--radius-lg);
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .value-card:hover {
+            background: #fff;
+            box-shadow: var(--shadow-md);
+            border-color: #e8f0fe;
+            transform: translateY(-8px);
+        }
+
+        .value-icon-box {
+            width: 64px;
+            height: 64px;
+            background: var(--brand-blue-soft);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 32px;
+            color: var(--brand-blue);
+        }
+
+        /* --- Product Feature Grid --- */
+        .feature-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+            background: #f1f3f4;
+            border-radius: 40px;
+            overflow: hidden;
+            margin-top: 40px;
+        }
+
+        .feature-text {
+            padding: 80px;
+        }
+
+        .feature-visual {
+            height: 100%;
+            min-height: 400px;
+            background: #e8eaed;
+        }
+
+        .feature-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Shop Grid --- */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 32px;
+            padding-top: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 1px solid #eef0f2;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .product-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-10px);
+        }
+
+        .product-img-container {
+            height: 300px;
+            background: #f8f9fa;
+            overflow: hidden;
+        }
+
+        .product-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .product-card:hover .product-img-container img {
+            transform: scale(1.05);
+        }
+
+        .product-details {
+            padding: 32px;
+        }
+
+        .product-price {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--brand-blue);
+            margin: 12px 0 24px;
+        }
+
+        /* --- Footer --- */
+        .footer {
+            background: var(--brand-light);
+            padding: 80px 0 40px;
+            border-top: 1px solid #f1f3f4;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 24px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--brand-gray);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 14px;
+            color: var(--brand-dark);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .footer-links li:hover {
+            color: var(--brand-blue);
+            padding-left: 4px;
+        }
+
+        .footer-bottom {
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid #dadce0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: var(--brand-gray);
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* --- Page Management --- */
+        .page {
+            display: none;
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* --- Responsive Styles --- */
+        @media (max-width: 992px) {
+            .feature-split { grid-template-columns: 1fr; }
+            .feature-text { padding: 60px 40px; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-wrapper { padding: 0 16px; top: 16px; }
+            .navbar { border-radius: 28px; }
+            
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 32px 24px;
+                border-radius: 32px;
+                box-shadow: var(--shadow-md);
+                gap: 24px;
+                text-align: center;
+                opacity: 0;
+                transform: translateY(10px);
+                pointer-events: none;
+                transition: var(--transition);
+            }
+
+            .nav-links.mobile-open {
+                opacity: 1;
+                transform: translateY(10px);
+                pointer-events: auto;
+            }
+
+            .mobile-toggle { display: block; }
+            .nav-links li { font-size: 18px; }
+            .nav-actions .btn { padding: 10px 20px; font-size: 14px; }
+            
+            .hero { padding: 140px 0 60px; }
+            .hero p { margin-bottom: 32px; }
+            
+            .values-grid { grid-template-columns: 1fr; }
+            .shop-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; gap: 48px; }
+            .footer-bottom { justify-content: center; text-align: center; }
+            
+            .stagger-item { transform: translateY(15px); }
+            section { padding: 60px 0; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 38px; }
+            .logo span { display: none; }
+            .btn { width: 100%; }
+            .hero .stagger-item { flex-direction: column; width: 100%; max-width: 320px; margin: 0 auto; }
+            .nav-actions .btn { display: none; } /* Hide order button on mobile to prioritize menu */
+            .nav-content { padding: 0 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Navigation -->
+    <div class="navbar-wrapper">
+        <header class="navbar">
+            <div class="nav-content">
+                <div class="logo" onclick="navigateTo('home')">
+                    <i data-lucide="layers"></i>
+                    <span>SilverLink</span>
+                </div>
+                <ul class="nav-links" id="nav-menu">
+                    <li id="nav-home" class="active" onclick="navigateTo('home')">Home</li>
+                    <li id="nav-shop" onclick="navigateTo('shop')">Shop</li>
+                    <li id="nav-about" onclick="navigateTo('about')">Our Story</li>
+                    <li id="nav-privacy" onclick="navigateTo('privacy')">Trust</li>
+                </ul>
+                <div class="nav-actions">
+                    <button class="btn btn-primary" onclick="navigateTo('shop')">
+                        Order <i data-lucide="shopping-cart" size="14"></i>
+                    </button>
+                    <button class="mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">
+                        <i data-lucide="menu" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+    </div>
+
+    <main id="page-container">
+        
+        <!-- HOME PAGE -->
+        <div id="home" class="page active">
+            <section class="hero visible">
+                <div class="container">
+                    <h1 class="stagger-item">Simple payments.<br>Dignified living.</h1>
+                    <p class="stagger-item" style="transition-delay: 0.1s;">The world's most accessible payment ecosystem. Designed with seniors in mind, powered by global cloud security.</p>
+                    <div class="stagger-item" style="display: flex; gap: 16px; justify-content: center; transition-delay: 0.2s; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="navigateTo('shop')">Explore Products</button>
+                        <button class="btn btn-outline" onclick="navigateTo('about')">See Our Impact</button>
+                    </div>
+                    <div class="hero-image-wrapper stagger-item" style="transition-delay: 0.3s;">
+                        <img src="https://images.unsplash.com/photo-1556742044-3c52d6e88c62?auto=format&fit=crop&q=80&w=2000" 
+                             alt="Professional technology and elderly focus"
+                             onerror="this.src='https://placehold.co/1200x600/e8f0fe/1a73e8?text=SilverLink+Hero'">
+                    </div>
+                </div>
+            </section>
+
+            <section class="container">
+                <div style="text-align: center; margin-bottom: 60px;" class="stagger-item">
+                    <h2 style="font-size: clamp(32px, 5vw, 48px);">Built on Core Values</h2>
+                    <p style="color: var(--brand-gray); font-size: 20px;">We redefine the relationship between age and technology.</p>
+                </div>
+                <div class="values-grid">
+                    <div class="value-card stagger-item" style="transition-delay: 0.1s;">
+                        <div class="value-icon-box"><i data-lucide="hand-metal" size="32"></i></div>
+                        <h3>Simplicity First</h3>
+                        <p>We eliminate friction. No complex menus or hidden settings—just immediate utility.</p>
+                    </div>
+                    <div class="value-card stagger-item" style="transition-delay: 0.2s;">
+                        <div class="value-icon-box"><i data-lucide="heart" size="32"></i></div>
+                        <h3>Dignity & Respect</h3>
+                        <p>Our hardware feels premium and elegant, never like a medical device.</p>
+                    </div>
+                    <div class="value-card stagger-item" style="transition-delay: 0.3s;">
+                        <div class="value-icon-box"><i data-lucide="lock" size="32"></i></div>
+                        <h3>Unseen Security</h3>
+                        <p>Cloud-based protection that works in the background so you never have to worry about data breaches.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container">
+                <div class="feature-split stagger-item">
+                    <div class="feature-text">
+                        <span style="color: var(--brand-blue); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 13px;">Flagship Innovation</span>
+                        <h2 style="font-size: clamp(32px, 5vw, 52px); margin: 16px 0; line-height: 1.1;">SilverLink Nano</h2>
+                        <p style="font-size: 19px; color: var(--brand-gray); margin-bottom: 32px;">
+                            Meet the device that changes everything. Lightweight, tactile buttons, and a high-contrast display that makes every transaction clear.
+                        </p>
+                        <button class="btn btn-primary" onclick="navigateTo('shop')">Technical Details</button>
+                    </div>
+                    <div class="feature-visual">
+                        <img src="https://images.unsplash.com/photo-1556740758-90eb39f3203c?auto=format&fit=crop&q=80&w=1200" 
+                             alt="Nano device preview"
+                             onerror="this.src='https://placehold.co/800x600/f1f3f4/5f6368?text=Nano+Feature'">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- SHOP PAGE -->
+        <div id="shop" class="page">
+            <section class="hero visible" style="padding-bottom: 60px;">
+                <div class="container">
+                    <h1>The Collection</h1>
+                    <p>Meticulously crafted hardware for your lifestyle.</p>
+                </div>
+            </section>
+            
+            <section class="container visible">
+                <div class="shop-grid">
+                    <div class="product-card stagger-item">
+                        <div class="product-img-container">
+                            <img src="https://images.unsplash.com/photo-1616077168079-7e09a677fb2c?auto=format&fit=crop&q=80&w=800" 
+                                 alt="SilverLink Nano"
+                                 onerror="this.src='https://placehold.co/400x300/f8f9fa/1a73e8?text=SilverLink+Nano'">
+                        </div>
+                        <div class="product-details">
+                            <h3>SilverLink Nano</h3>
+                            <p style="color: var(--brand-gray); font-size: 15px;">The ultra-compact portable companion.</p>
+                            <div class="product-price">$129.00</div>
+                            <button class="btn btn-primary" style="width: 100%;">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card stagger-item" style="transition-delay: 0.1s;">
+                        <div class="product-img-container">
+                            <img src="https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&q=80&w=800" 
+                                 alt="SilverLink Pro"
+                                 onerror="this.src='https://placehold.co/400x300/f8f9fa/1a73e8?text=SilverLink+Pro'">
+                        </div>
+                        <div class="product-details">
+                            <h3>SilverLink Pro</h3>
+                            <p style="color: var(--brand-gray); font-size: 15px;">Larger display & enhanced audio.</p>
+                            <div class="product-price">$189.00</div>
+                            <button class="btn btn-primary" style="width: 100%;">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card stagger-item" style="transition-delay: 0.2s;">
+                        <div class="product-img-container">
+                            <img src="https://images.unsplash.com/photo-1510511459019-5dee997d7db4?auto=format&fit=crop&q=80&w=800" 
+                                 alt="Charging Station"
+                                 onerror="this.src='https://placehold.co/400x300/f8f9fa/1a73e8?text=Charging+Dock'">
+                        </div>
+                        <div class="product-details">
+                            <h3>Luxe Charging Dock</h3>
+                            <p style="color: var(--brand-gray); font-size: 15px;">Magnetic inductive wireless power.</p>
+                            <div class="product-price">$49.00</div>
+                            <button class="btn btn-primary" style="width: 100%;">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ABOUT PAGE -->
+        <div id="about" class="page">
+            <section class="hero visible" style="background: var(--brand-blue); color: white;">
+                <div class="container">
+                    <h1>Our Story</h1>
+                    <p style="color: white; opacity: 0.9;">Bridge-building between generations through thoughtful design.</p>
+                </div>
+            </section>
+            
+            <section class="container visible">
+                <div style="max-width: 900px; margin: 0 auto;">
+                    <div class="stagger-item">
+                        <h2 style="font-size: clamp(32px, 5vw, 42px); margin-bottom: 24px;">Technology for Humanity</h2>
+                        <p style="margin-bottom: 40px; font-size: clamp(18px, 2vw, 22px); line-height: 1.5;">We believe that the digital economy is a right, not a privilege of the young. Our team of designers worked for years to strip away the complexity of modern POS systems to create something that "just works" for everyone.</p>
+                    </div>
+                    <div class="stagger-item" style="transition-delay: 0.1s;">
+                        <img src="https://images.unsplash.com/photo-1516733968668-dbdce39c46ef?auto=format&fit=crop&q=80&w=1200" 
+                             alt="Senior empowerment" 
+                             style="width: 100%; border-radius: 40px; margin-bottom: 40px; box-shadow: var(--shadow-md);"
+                             onerror="this.src='https://placehold.co/1200x600/f1f3f4/1a73e8?text=SilverLink+Story'">
+                        <p style="font-size: 18px; color: var(--brand-gray);">Every device supports our local workshops that teach digital literacy. We aren't just selling a device; we're selling independence.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PRIVACY PAGE -->
+        <div id="privacy" class="page">
+            <section class="container visible" style="max-width: 800px; padding-top: 140px;">
+                <div class="stagger-item">
+                    <h1 style="margin-bottom: 32px; font-size: clamp(36px, 6vw, 56px);">Privacy by Design</h1>
+                    <div style="background: var(--brand-light); padding: 32px; border-radius: 32px; margin-bottom: 60px;">
+                        <div style="margin-bottom: 48px;">
+                            <h3 style="margin-bottom: 16px; display: flex; align-items: center; gap: 12px;"><i data-lucide="eye-off" color="var(--brand-blue)"></i> Zero Tracking</h3>
+                            <p>We don't track your habits. Your transactions are encrypted and processed by bank-level cloud systems, nothing more.</p>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: 16px; display: flex; align-items: center; gap: 12px;"><i data-lucide="refresh-ccw" color="var(--brand-blue)"></i> Data Control</h3>
+                            <p>You own your data. At any time, through one simple request, you can request a full wipe of your history.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="logo" style="margin-bottom: 24px;">SilverLink</div>
+                    <p style="color: var(--brand-gray); font-size: 15px; max-width: 320px;">Leading the charge in digital accessibility for the modern senior generation.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul class="footer-links">
+                        <li onclick="navigateTo('shop')">Devices</li>
+                        <li onclick="navigateTo('shop')">Charging</li>
+                        <li onclick="navigateTo('shop')">Warranty</li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul class="footer-links">
+                        <li onclick="navigateTo('about')">Mission</li>
+                        <li>Join Team</li>
+                        <li onclick="navigateTo('privacy')">Privacy</li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <p style="font-size: 15px; margin-bottom: 12px;">support@silverlink.com</p>
+                    <p style="font-size: 15px;">1-800-SILVER-LINK</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div>© 2025 SilverLink Pay. Minimalist Hardware for Maximum Life.</div>
+                <div style="display: flex; gap: 24px;">
+                    <i data-lucide="twitter" size="18"></i>
+                    <i data-lucide="linkedin" size="18"></i>
+                    <i data-lucide="instagram" size="18"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        /**
+         * Navigation Logic
+         */
+        function navigateTo(pageId) {
+            // Close mobile menu if open
+            const navMenu = document.getElementById('nav-menu');
+            navMenu.classList.remove('mobile-open');
+            updateMenuIcon(false);
+
+            // Fade out current page
+            const container = document.getElementById('page-container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                const pages = document.querySelectorAll('.page');
+                pages.forEach(page => page.classList.remove('active'));
+
+                const activePage = document.getElementById(pageId);
+                if (activePage) {
+                    activePage.classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                }
+
+                // Update Nav UI
+                const navLinks = document.querySelectorAll('.nav-links li');
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.id === `nav-${pageId}`) {
+                        link.classList.add('active');
+                    }
+                });
+
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+                observeSections(); 
+            }, 400);
+        }
+
+        /**
+         * Mobile Menu Toggle
+         */
+        function toggleMobileMenu() {
+            const navMenu = document.getElementById('nav-menu');
+            const isOpen = navMenu.classList.toggle('mobile-open');
+            updateMenuIcon(isOpen);
+        }
+
+        function updateMenuIcon(isOpen) {
+            const icon = document.getElementById('menu-icon');
+            if (isOpen) {
+                icon.setAttribute('data-lucide', 'x');
+            } else {
+                icon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        /**
+         * Enhanced Scroll Animation Observer
+         */
+        function observeSections() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -40px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            const activePage = document.querySelector('.page.active');
+            const targets = activePage.querySelectorAll('section, .stagger-item, .feature-split');
+            targets.forEach(target => observer.observe(target));
+        }
+
+        // Navbar interaction on scroll
+        window.addEventListener('scroll', () => {
+            const navWrapper = document.querySelector('.navbar-wrapper');
+            if (window.scrollY > 40) {
+                navWrapper.classList.add('scrolled');
+            } else {
+                navWrapper.classList.remove('scrolled');
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            observeSections();
+        });
+    </script>
+</body>
+</html>
